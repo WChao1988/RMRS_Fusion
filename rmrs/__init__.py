@@ -1,0 +1,1 @@
+"""Standalone remove-restore fusion experiment (no Ocean2 dependency)."""
