@@ -1,20 +1,32 @@
 # RMRS | Bathymetry of the East China Sea shelf and Okinawa Trough
 
-Multi-constraint remove-restore fusion of gravity and depth observations.
-This release covers the two priors, their independent residual corrections and
-the blended bathymetry. It does not include network checkpoints, unrelated
-baselines or sensitivity runs.
+**Version 1.1.0** includes model code, regional inputs, observation splits
+and five predicted bathymetric grids. RMRS corrects Gated ParkO and GGM
+independently before blending the estimates by background depth.
 
 ## Quick start
 
-The Zenodo bundle is self-contained. For a GitHub checkout, copy data/ and
-output/ from the matching Zenodo bundle into the project root beside rmrs/.
-Run from this directory in a Python environment with NumPy:
+Download and extract the [v1.1.0 source archive](https://github.com/WChao1988/RMRS_Fusion/archive/refs/tags/v1.1.0.zip)
+or clone the repository. From the directory containing run.py, run:
 
+    python -m pip install numpy
     python verify.py
 
-This checks the archived grids and reproduces the error table without training.
-For an optional training run install a compatible build of PyTorch first, then:
+Verification checks the observation splits and reproduces the error table
+without training, a GPU or additional data downloads.
+
+## Integrity checks
+
+SHA256SUMS.txt covers every tracked file except itself. Use the unmodified
+release ZIP to avoid text changes from Git line-ending conversion.
+On Linux or in Git Bash run:
+
+    sha256sum -c SHA256SUMS.txt
+
+## Retraining
+
+This release excludes network checkpoints, unrelated baselines and sensitivity
+runs. Install a compatible build of PyTorch first, then:
 
     python -m pip install -r requirements.txt
     python run.py --epochs 1 --out rerun_smoke
@@ -43,7 +55,7 @@ data/okinawa.npz contains the cropped model inputs, not global source grids.
   Free-air gravity anomaly (mGal), vertical gravity gradient (Eotvos), east
   and north deflection of the vertical (microradians). Resampled in rmrs/io.py.
 
-Source portals: https://www.gebco.net/ ,
+Source portals: https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29,
 https://topex.ucsd.edu/pub/global_grav_1min_SWOT/ and
 https://www.star.nesdis.noaa.gov/star/ . Respect the original providers'
 attribution and redistribution terms.
@@ -82,7 +94,7 @@ Example for mapping in Python:
     water = np.load("data/okinawa.npz")["water"]
     depth = np.where(water, np.load("output/RMRS.npy"), np.nan)
 
-Published scores use nonzero test cells excluding 120 cells on each edge
+Reported scores use nonzero test cells excluding 120 cells on each edge
 (8473 cells), without a second water-mask filter. This retains 93 test cells
 where the observation grid and the water mask disagree. Transition uses
 observed water depth 200 < D <= 2000 m (1860 cells). The ParkO gate uses
@@ -90,6 +102,12 @@ observed water depth 200 < D <= 2000 m (1860 cells). The ParkO gate uses
 to one at 150-200 m and falls from one to zero at 1400-1600 m of background
 depth. These thresholds do not define the evaluation intervals.
 
+## Versions
+
+[RMRS Fusion v1.1.0](https://github.com/WChao1988/RMRS_Fusion/releases/tag/v1.1.0)
+includes inputs and predictions. The [earlier software archive](https://doi.org/10.5281/zenodo.25381036)
+corresponds to the fusion_rmrs tag and excludes the data added in v1.1.0.
+
 ## Funding
 
-Supported by the National Natural Science Foundation of China.
+Supported by the National Natural Science Foundation of China (Grant No. 92358303).
